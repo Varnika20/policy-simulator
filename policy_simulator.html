@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Auto Industry Policy Simulator (2024-2026)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4F46E5;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-indigo-900 text-white p-6 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">🇮🇳 Macro-Auto Policy Simulator</h1>
+                <p class="text-indigo-200 text-sm mt-1">Scenario Horizon: 2024–2026 | Sector: Automobile</p>
+            </div>
+            <div class="text-right hidden md:block">
+                <div class="text-xs text-indigo-300 font-mono">SIMULATION ENGINE: V1.0</div>
+                <div class="text-xs text-indigo-300">Context: CLO3 Policy Interventions</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT PANEL: POLICY CONTROLS -->
+        <section class="lg:col-span-4 space-y-6">
+            
+            <!-- Monetary Policy Card -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="p-2 bg-blue-100 text-blue-700 rounded-lg">🏦</span>
+                    <h2 class="font-bold text-gray-700">Monetary Policy (RBI)</h2>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-600 mb-2 flex justify-between">
+                        <span>Repo Rate</span>
+                        <span id="repoVal" class="text-blue-600 font-bold">6.50%</span>
+                    </label>
+                    <input type="range" id="repoRate" min="4.0" max="8.0" step="0.25" value="6.50" 
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb">
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>Dovish (4%)</span>
+                        <span>Hawkish (8%)</span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-blue-50 rounded-lg text-xs text-blue-800 border border-blue-100">
+                    <strong class="block mb-1">Impact Logic:</strong>
+                    Lower rates reduce Auto Loan EMIs, boosting demand for entry-level cars & 2-wheelers.
+                </div>
+            </div>
+
+            <!-- Fiscal Policy Card -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="p-2 bg-green-100 text-green-700 rounded-lg">🏛️</span>
+                    <h2 class="font-bold text-gray-700">Fiscal Policy (GoI)</h2>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-gray-600 mb-2">Fiscal Stance</label>
+                    <select id="fiscalStance" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none text-sm">
+                        <option value="neutral">Neutral (Baseline)</option>
+                        <option value="expansionary">Expansionary (High Capex/Tax Cuts)</option>
+                        <option value="contractionary">Contractionary (Austerity/High Taxes)</option>
+                    </select>
+                </div>
+
+                <div class="mb-2 flex items-center justify-between">
+                    <label class="text-sm font-medium text-gray-600">FAME III / PLI Subsidies</label>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="subsidies" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    </label>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Direct subsidies for EV manufacturing & purchase.</p>
+
+                <div class="mb-2 flex items-center justify-between">
+                    <label class="text-sm font-medium text-gray-600">Green Tax on ICE</label>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="greenTax" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-500"></div>
+                    </label>
+                </div>
+                 <p class="text-xs text-gray-500">Additional cess on petrol/diesel vehicles.</p>
+            </div>
+
+            <!-- External Factors -->
+             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="p-2 bg-yellow-100 text-yellow-700 rounded-lg">🌍</span>
+                    <h2 class="font-bold text-gray-700">External Shocks</h2>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-2 flex justify-between">
+                        <span>Crude Oil Price ($/bbl)</span>
+                        <span id="oilVal" class="text-yellow-600 font-bold">$75</span>
+                    </label>
+                    <input type="range" id="oilPrice" min="50" max="130" step="5" value="75" 
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb">
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT PANEL: DASHBOARD & RESULTS -->
+        <section class="lg:col-span-8 space-y-6">
+
+            <!-- KPI Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- KPI 1 -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-blue-500">
+                    <div class="text-xs text-gray-500 uppercase font-semibold">Proj. GDP Growth</div>
+                    <div class="text-2xl font-bold mt-1 text-gray-800" id="gdpDisplay">6.5%</div>
+                    <div class="text-xs mt-2" id="gdpTrend">Stable</div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-red-500">
+                    <div class="text-xs text-gray-500 uppercase font-semibold">Inflation (CPI)</div>
+                    <div class="text-2xl font-bold mt-1 text-gray-800" id="inflationDisplay">5.0%</div>
+                    <div class="text-xs mt-2" id="inflationTrend">Within Target</div>
+                </div>
+                <!-- KPI 3 -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-green-500">
+                    <div class="text-xs text-gray-500 uppercase font-semibold">Auto Loan Rate</div>
+                    <div class="text-2xl font-bold mt-1 text-gray-800" id="loanRateDisplay">8.8%</div>
+                    <div class="text-xs mt-2 text-gray-500">Avg. Prime Rate</div>
+                </div>
+            </div>
+
+            <!-- Main Chart Area -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="font-bold text-gray-700 mb-4">Projected Annual Sales Volume (Millions)</h3>
+                <div class="h-64">
+                    <canvas id="salesChart"></canvas>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mt-4 text-center">
+                    <div class="p-2 bg-gray-50 rounded">
+                        <div class="text-xs text-gray-500">ICE Vehicles</div>
+                        <div class="font-bold text-gray-700" id="iceVolDisplay">3.5M</div>
+                    </div>
+                    <div class="p-2 bg-green-50 rounded">
+                        <div class="text-xs text-green-600">Electric Vehicles</div>
+                        <div class="font-bold text-green-700" id="evVolDisplay">0.4M</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis & Verdict -->
+            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
+                <h3 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Strategic Assessment
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div>
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">Scenario Verdict</h4>
+                        <div id="verdictTitle" class="text-lg font-bold text-gray-800">Balanced Growth</div>
+                        <p id="verdictText" class="text-sm text-gray-600 mt-1 leading-relaxed">
+                            Current settings reflect a steady state. Moderate growth expected without overheating.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg border border-indigo-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-500">BUSINESS IMPACT SCORE</span>
+                            <span id="impactScore" class="text-sm font-bold text-blue-600">6.5/10</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="scoreBar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 65%"></div>
+                        </div>
+                        <ul class="mt-3 space-y-1 text-xs text-gray-600">
+                            <li id="point1">• Moderate dealer margins.</li>
+                            <li id="point2">• Steady credit offtake.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Most/Least Effective Box (User Personalization) -->
+                <div class="mt-4 pt-4 border-t border-indigo-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-800 uppercase">Efficiency Rating</span>
+                        <span id="efficiencyTag" class="px-2 py-1 rounded text-xs font-bold bg-gray-200 text-gray-600">MODERATE</span>
+                    </div>
+                    <p id="efficiencyReason" class="text-xs text-indigo-700 mt-1 italic">
+                        Scenario is functional but not optimal for maximizing sector growth.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // --- SIMULATION LOGIC ---
+
+        // DOM Elements
+        const repoInput = document.getElementById('repoRate');
+        const repoVal = document.getElementById('repoVal');
+        const fiscalInput = document.getElementById('fiscalStance');
+        const subInput = document.getElementById('subsidies');
+        const taxInput = document.getElementById('greenTax');
+        const oilInput = document.getElementById('oilPrice');
+        const oilVal = document.getElementById('oilVal');
+
+        // Output Elements
+        const els = {
+            gdp: document.getElementById('gdpDisplay'),
+            gdpTrend: document.getElementById('gdpTrend'),
+            inf: document.getElementById('inflationDisplay'),
+            infTrend: document.getElementById('inflationTrend'),
+            rate: document.getElementById('loanRateDisplay'),
+            ice: document.getElementById('iceVolDisplay'),
+            ev: document.getElementById('evVolDisplay'),
+            verdictTitle: document.getElementById('verdictTitle'),
+            verdictText: document.getElementById('verdictText'),
+            score: document.getElementById('impactScore'),
+            scoreBar: document.getElementById('scoreBar'),
+            pt1: document.getElementById('point1'),
+            pt2: document.getElementById('point2'),
+            effTag: document.getElementById('efficiencyTag'),
+            effReason: document.getElementById('efficiencyReason')
+        };
+
+        // Chart Init
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        const salesChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['2024 (Actual)', '2025 (Proj)', '2026 (Proj)'],
+                datasets: [
+                    {
+                        label: 'ICE Vehicles (Millions)',
+                        data: [3.8, 3.9, 4.0],
+                        backgroundColor: '#94a3b8',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'EVs (Millions)',
+                        data: [0.15, 0.25, 0.4],
+                        backgroundColor: '#22c55e',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { display: false } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Calculation Function
+        function calculate() {
+            // 1. Get Inputs
+            const repo = parseFloat(repoInput.value);
+            const fiscal = fiscalInput.value; // neutral, expansionary, contractionary
+            const hasSubsidies = subInput.checked;
+            const hasGreenTax = taxInput.checked;
+            const oil = parseFloat(oilInput.value);
+
+            // Update UI Labels
+            repoVal.innerText = repo.toFixed(2) + '%';
+            oilVal.innerText = '$' + oil;
+
+            // 2. Base Models (Simplified Logic)
+            
+            // Interest Rate Model
+            // Spread is typically 2.5-3.5% over Repo
+            const autoLoanRate = repo + 3.0; 
+
+            // Inflation Model
+            // Base 4.5%. +0.5 for expansionary, -0.5 for contractionary.
+            // Oil: +0.1% for every $10 over $75.
+            let inflation = 4.5;
+            if (fiscal === 'expansionary') inflation += 0.8;
+            if (fiscal === 'contractionary') inflation -= 0.5;
+            if (repo < 5.0) inflation += 1.0; // Loose money
+            if (repo > 7.0) inflation -= 0.8; // Tight money
+            if (oil > 75) inflation += ((oil - 75) / 10) * 0.2;
+            
+            // GDP Model
+            // Base 6.5%. 
+            let gdp = 6.5;
+            if (fiscal === 'expansionary') gdp += 0.7;
+            if (fiscal === 'contractionary') gdp -= 0.6;
+            if (repo < 5.5) gdp += 0.4;
+            if (repo > 7.0) gdp -= 0.5;
+            if (oil > 90) gdp -= 0.5; // Import bill shock
+
+            // Auto Demand Model (Volumes)
+            // Base Demand 2026: 4.2M total
+            let totalDemandMultiplier = 1.0;
+            
+            // Rate sensitivity
+            // 6.5% is baseline. Every 1% drop adds 5% volume.
+            totalDemandMultiplier += (6.5 - repo) * 0.05;
+
+            // Fiscal sensitivity
+            if (fiscal === 'expansionary') totalDemandMultiplier += 0.05; // Income effect
+            if (fiscal === 'contractionary') totalDemandMultiplier -= 0.08; // Tax effect
+
+            let totalVolume = 4.2 * totalDemandMultiplier;
+
+            // Split ICE vs EV
+            // Base EV share 8%
+            let evShare = 0.08;
+            if (hasSubsidies) evShare += 0.04; // Big boost
+            if (hasGreenTax) evShare += 0.02; // Push factor
+            if (oil > 100) evShare += 0.02; // TCO benefit
+            if (repo < 5.0) evShare += 0.01; // Capex easier for EV infra
+
+            // Green tax kills total volume slightly but shifts share
+            if (hasGreenTax) totalVolume *= 0.95;
+
+            let evVol = totalVolume * evShare;
+            let iceVol = totalVolume * (1 - evShare);
+
+            // 3. Update Visuals
+            
+            // Update Text
+            els.gdp.innerText = gdp.toFixed(1) + '%';
+            els.inf.innerText = inflation.toFixed(1) + '%';
+            els.rate.innerText = autoLoanRate.toFixed(2) + '%';
+            
+            els.ice.innerText = iceVol.toFixed(2) + 'M';
+            els.ev.innerText = evVol.toFixed(2) + 'M';
+
+            // Trends
+            els.gdpTrend.innerText = gdp > 7.0 ? "High Growth" : (gdp < 5.5 ? "Sluggish" : "Stable");
+            els.gdpTrend.className = "text-xs mt-2 " + (gdp > 7.0 ? "text-green-600" : (gdp < 5.5 ? "text-red-600" : "text-gray-500"));
+
+            els.infTrend.innerText = inflation > 6.0 ? "Overheating (Above Target)" : "Within Band";
+            els.infTrend.className = "text-xs mt-2 " + (inflation > 6.0 ? "text-red-600 font-bold" : "text-green-600");
+
+            // Update Chart Data (2026 column)
+            salesChart.data.datasets[0].data[2] = iceVol;
+            salesChart.data.datasets[1].data[2] = evVol;
+            salesChart.update();
+
+            // 4. Strategic Logic & Grading (Most vs Least Effective)
+            determineVerdict(repo, fiscal, hasSubsidies, hasGreenTax, gdp, inflation, totalVolume);
+        }
+
+        function determineVerdict(repo, fiscal, subs, greenTax, gdp, inflation, volume) {
+            let score = 5;
+            let verdict = "";
+            let details = "";
+            let p1 = "";
+            let p2 = "";
+            
+            // Efficiency Grading Logic
+            let isMostEffective = false;
+            let isLeastEffective = false;
+
+            // SCENARIO LOGIC
+            
+            // 1. GOLDILOCKS (Most Effective Logic)
+            // Low Rate + Expansionary + Subsidies = Boom
+            if (repo <= 5.5 && fiscal === 'expansionary' && subs) {
+                verdict = "The Golden Era (High Growth)";
+                details = "Perfect alignment of monetary and fiscal policy. Cheap credit fuels consumption, while capex/subsidies drive supply.";
+                score = 9.5;
+                p1 = "• Record sales volumes expected.";
+                p2 = "• Rapid EV adoption without killing ICE cash flow.";
+                isMostEffective = true;
+            }
+            // 2. STAGFLATION (Least Effective Logic)
+            // High Rate + Contractionary + No Subsidies = Disaster
+            else if (repo >= 7.0 && fiscal === 'contractionary' && !subs) {
+                verdict = "Demand Destruction";
+                details = "High cost of borrowing combined with fiscal austerity chokes the industry.";
+                score = 2.0;
+                p1 = "• Dealership closures likely.";
+                p2 = "• Massive inventory pile-up.";
+                isLeastEffective = true;
+            }
+            // 3. GREEN SHOCK (Risky)
+            else if (greenTax && !subs) {
+                verdict = "Policy Mismatch";
+                details = "Punishing ICE without supporting EV transition (no subsidies) creates a 'Valley of Death'.";
+                score = 4.0;
+                p1 = "• Consumer confusion & purchase deferral.";
+                p2 = "• Margin erosion for OEMs.";
+                isLeastEffective = true; // Contextually ineffective
+            }
+            // 4. INFLATIONARY SPIRAL
+            else if (repo < 5.0 && fiscal === 'expansionary' && inflation > 6.5) {
+                verdict = "Overheating Risk";
+                details = "Growth is high, but inflation is unanchored. RBI may be forced to hike aggressively soon.";
+                score = 6.0;
+                p1 = "• Short-term boom, medium-term risk.";
+                p2 = "• Input costs (steel/labor) will spike.";
+            }
+            // 5. DEFAULT
+            else {
+                verdict = "Steady State / Mixed";
+                details = "Policy signals are mixed. Growth will track GDP but no breakout performance.";
+                score = volume > 4.2 ? 7.0 : 5.5;
+                p1 = "• Segmented growth (SUVs grow, Entry dips).";
+                p2 = "• Stable margins but limited expansion.";
+            }
+
+            // Update UI
+            els.verdictTitle.innerText = verdict;
+            els.verdictText.innerText = details;
+            els.pt1.innerText = p1;
+            els.pt2.innerText = p2;
+            
+            // Score Bar
+            els.score.innerText = score.toFixed(1) + "/10";
+            els.scoreBar.style.width = (score * 10) + "%";
+            els.scoreBar.className = `h-2 rounded-full transition-all duration-500 ${score > 7 ? 'bg-green-500' : (score < 4 ? 'bg-red-500' : 'bg-blue-600')}`;
+
+            // User Personalization: Efficiency Tag
+            if (isMostEffective) {
+                els.effTag.innerText = "MOST EFFECTIVE SCENARIO";
+                els.effTag.className = "px-2 py-1 rounded text-xs font-bold bg-green-100 text-green-800 border border-green-200";
+                els.effReason.innerText = "Current Strategy: High Alignment. This maximizes Volume + Tech Transition simultaneously.";
+            } else if (isLeastEffective) {
+                els.effTag.innerText = "LEAST EFFECTIVE SCENARIO";
+                els.effTag.className = "px-2 py-1 rounded text-xs font-bold bg-red-100 text-red-800 border border-red-200";
+                els.effReason.innerText = "Current Strategy: Policy Conflict. Combines demand destruction (rates/taxes) with supply constraints.";
+            } else {
+                els.effTag.innerText = "SUB-OPTIMAL";
+                els.effTag.className = "px-2 py-1 rounded text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200";
+                els.effReason.innerText = "Can be improved. Try aligning Fiscal Stance with Monetary Policy.";
+            }
+        }
+
+        // Listeners
+        [repoInput, fiscalInput, subInput, taxInput, oilInput].forEach(el => {
+            el.addEventListener('input', calculate);
+            el.addEventListener('change', calculate);
+        });
+
+        // Initial Run
+        calculate();
+
+    </script>
+</body>
+</html>
